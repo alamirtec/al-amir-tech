@@ -7,7 +7,9 @@ try { // معاينة المسودة: افتح index.html?preview
   }
 } catch (e) {}
 const SETTINGS = STORE.settings;
-const ALL = STORE.products.map((p) => ({ hue: 210, img: "", desc: "", ...p,
-  genre: p.genre || (p.type === "game" ? "ألعاب" : p.type === "device" ? "جهاز" : "إكسسوار") }));
+const TYPE_GENRE = { game: "ألعاب", device: "جهاز", accessory: "إكسسوار", laptop: "لابتوب", storage: "تخزين", pcacc: "ملحق" };
+const ALL = STORE.products.map((p) => ({ hue: 210, img: "", desc: "", specs: "", ...p,
+  genre: p.genre || TYPE_GENRE[p.type] || "" }));
 const GAMES = ALL.filter((p) => p.type === "game");
-const ITEMS = ALL.filter((p) => p.type !== "game");
+const ITEMS = ALL.filter((p) => p.type === "device" || p.type === "accessory");
+const COMP = ALL.filter((p) => ["laptop", "storage", "pcacc"].includes(p.type));   // قسم اللابتوبات والهاردات

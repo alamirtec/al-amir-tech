@@ -1,6 +1,8 @@
 const PLATFORMS = ["الكل", "PS5", "PS4", "PS3", "PC"];
 const SHOP_TABS = [["all", "الكل"], ["device", "الأجهزة"], ["accessory", "الإكسسوارات"]];
-const state = { platform: "الكل", q: "", sort: "new", shop: "all", hero: 0 };
+const COMP_TABS = [["all", "الكل"], ["laptop", "اللابتوبات"], ["storage", "الهاردات والتخزين"], ["pcacc", "ملحقات اللابتوب والكمبيوتر"]];
+const COMP_TYPES = ["laptop", "storage", "pcacc"];
+const state = { platform: "الكل", q: "", sort: "new", shop: "all", comp: "all", hero: 0 };
 const $ = (id) => document.getElementById(id);
 const money = (n) => SETTINGS.currency + n;
 const wa = (text) => `https://wa.me/${SETTINGS.whatsapp}?text=${encodeURIComponent(text)}`;
@@ -35,10 +37,11 @@ function cover(g, cls = "") {
     <span class="name"${/[a-z]/i.test(g.title) ? ' dir="ltr"' : ""}>${g.title}</span></div>`;
 }
 function card(g) {
+  const sub = g.specs ? g.specs.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 2).join(" · ") : g.genre;
   return `<article class="card">
     <a class="cardlink" href="#/item/${g.id}" tabindex="-1" aria-hidden="true">${cover(g)}</a>
     <div class="cbody"><a class="ctitle" href="#/item/${g.id}"${/[a-z]/i.test(g.title) ? ' dir="ltr"' : ""}>${g.title}</a>
-      <span class="genre">${g.genre}</span>
+      <span class="genre">${sub}</span>
       <div class="row"><strong class="price">${money(g.price)}</strong>
         <button class="addc" data-add="${g.id}" aria-label="أضف ${g.title} إلى السلة">+</button></div></div></article>`;
 }
@@ -73,8 +76,8 @@ function home() {
       const l = GAMES.filter((g) => g.platform === p); if (!l.length) return "";
       return `<section><div class="bar"><h2>ألعاب <bdi>${p}</bdi></h2><button class="more" data-p="${p}">عرض الكل ‹</button></div>
         <div class="rail">${l.map(card).join("")}</div></section>`;
-    }).join("") + `<section class="promo"><div><h2>أجهزة PlayStation والإكسسوارات</h2><p>أجهزة وأيدي تحكم وسماعات وملحقات.</p></div>
-      <a class="buy lg" href="#/shop">تصفّح القسم</a></section>`;
+    }).join("") + `<section class="promo"><div><h2>أجهزة وإكسسوارات ولابتوبات وهاردات</h2><p>أجهزة PlayStation وملحقاتها، واللابتوبات والهاردات وملحقاتها.</p></div>
+      <div class="actions"><a class="buy lg" href="#/shop">الأجهزة والإكسسوارات</a><a class="ghost lg" href="#/computers">اللابتوبات والهاردات</a></div></section>`;
   }
   return `<div class="wrap">${banner}<div class="pills" role="tablist" aria-label="المنصّة">${pills}</div>${body}</div>`;
 }
@@ -87,17 +90,30 @@ function shop() {
     <div class="grid">${list.map(card).join("")}</div>
     ${list.length ? "" : '<p class="empty">لا توجد نتائج.</p>'}</section>`;
 }
+function computers() {
+  const tabs = COMP_TABS.map(([k, t]) => `<button class="chip${state.comp === k ? " on" : ""}" data-comp="${k}">${t}</button>`).join("");
+  const list = sorted(COMP.filter((g) => (state.comp === "all" || g.type === state.comp) && g.title.toLowerCase().includes(state.q.toLowerCase())));
+  return `<section class="hero slim"><h1>اللابتوبات والهاردات وملحقاتها</h1>
+    <p>لابتوبات وهاردات (HDD وSSD) وحقائب وشواحن وملحقات. اضغط على أي منتج لرؤية مواصفاته.</p></section>
+    <section class="list"><div class="bar"><div class="chips">${tabs}</div>${sortSelect()}</div>
+    <div class="grid">${list.map(card).join("")}</div>
+    ${list.length ? "" : '<p class="empty">لا توجد منتجات في هذا القسم بعد.</p>'}</section>`;
+}
+function specsHTML(g) {
+  const l = (g.specs || "").split("\n").map((s) => s.trim()).filter(Boolean);
+  return l.length ? `<ul class="specs">${l.map((x) => `<li>${x}</li>`).join("")}</ul>` : "";
+}
 function detail(id) {
   const g = find(id);
   if (!g) return `<section class="list"><p class="empty">لم نجد هذا المنتج. <a class="lnk" href="#/">العودة للألعاب</a></p></section>`;
-  const back = g.type === "game" ? ["#/", "الألعاب"] : ["#/shop", "الأجهزة والإكسسوارات"];
+  const back = g.type === "game" ? ["#/", "الألعاب"] : COMP_TYPES.includes(g.type) ? ["#/computers", "اللابتوبات والهاردات"] : ["#/shop", "الأجهزة والإكسسوارات"];
   const others = g.type === "game" ? GAMES.filter((x) => x.title === g.title && x.id !== g.id) : [];
   const rel = ALL.filter((x) => x.id !== g.id && x.type === g.type && (g.type !== "game" || x.platform === g.platform)).slice(0, 4);
   return `<section class="list"><a class="lnk" href="${back[0]}">${back[1]} ‹</a>
     <div class="detail dwrap" style="--h:${g.hue}">${cover(g, "big")}
       <div class="dinfo"><h1${/[a-z]/i.test(g.title) ? ' dir="ltr" style="text-align:start"' : ""}>${g.title}</h1>
         <p class="meta"><span class="tag" dir="ltr">${g.platform}</span><span class="tag">${g.genre}</span></p>
-        <p class="desc">${g.desc}</p>
+        <p class="desc">${g.desc}</p>${specsHTML(g)}
         <strong class="price big">${money(g.price)}</strong>
         <div class="actions"><button class="buy lg" data-add="${g.id}">أضف إلى السلة</button>
           <a class="ghost" target="_blank" rel="noopener" href="${wa(`مرحباً، أريد ${g.title} (${g.platform})`)}">اطلبها الآن عبر واتساب</a></div>
@@ -124,8 +140,8 @@ function cartView() {
 function route() {
   const [, page, arg] = (location.hash.slice(1) || "/").split("/");
   const v = $("view");
-  v.innerHTML = page === "shop" ? shop() : page === "item" ? detail(arg) : page === "cart" ? cartView() : home();
-  document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === (page === "shop" ? "shop" : page === "cart" ? "cart" : "home")));
+  v.innerHTML = page === "shop" ? shop() : page === "computers" ? computers() : page === "item" ? detail(arg) : page === "cart" ? cartView() : home();
+  document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === (page === "item" ? (find(arg) && COMP_TYPES.includes(find(arg).type) ? "computers" : find(arg) && find(arg).type !== "game" ? "shop" : "home") : page === "shop" || page === "computers" || page === "cart" ? page : "home")));
   document.title = (page === "item" && find(arg) ? find(arg).title + " | " : "") + "الأمير تك";
 }
 function go() { route(); window.scrollTo(0, 0); }
@@ -141,6 +157,7 @@ document.addEventListener("click", (e) => {
   else if ("clear" in d) cart = {};
   else if (d.p) state.platform = d.p;
   else if (d.shop) state.shop = d.shop;
+  else if (d.comp) state.comp = d.comp;
   else if (d.hero) state.hero = (state.hero || 0) + Number(d.hero);
   else if (d.heroi) state.hero = Number(d.heroi);
   else return;
@@ -150,7 +167,7 @@ document.addEventListener("change", (e) => { if (e.target.id === "sort") { state
 $("q").addEventListener("input", (e) => {
   state.q = e.target.value.trim();
   const page = (location.hash.slice(1) || "/").split("/")[1];
-  if (page === "shop") route(); else if (page) location.hash = "#/"; else route();
+  if (page === "shop" || page === "computers") route(); else if (page) location.hash = "#/"; else route();
 });
 $("waFoot").href = wa("مرحباً، لدي استفسار");
 saveCart(); route();

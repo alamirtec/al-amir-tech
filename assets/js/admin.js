@@ -1,6 +1,6 @@
 const KEY = "alamir-draft";
 const $ = (id) => document.getElementById(id);
-const LABEL = { game: "لعبة", device: "جهاز", accessory: "إكسسوار" };
+const LABEL = { game: "لعبة", device: "جهاز", accessory: "إكسسوار", laptop: "لابتوب", storage: "هارد / تخزين", pcacc: "ملحقات لابتوب وكمبيوتر" };
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let store, dirty = false, editing = null, img = "";
 try { store = JSON.parse(localStorage.getItem(KEY) || "null"); dirty = !!store; } catch (e) {}
@@ -36,7 +36,7 @@ function fillForm(p) {
   $("ftitle").textContent = p ? "تعديل منتج" : "منتج جديد";
   $("type").value = p ? p.type : "game"; $("title").value = p ? p.title : "";
   $("platform").value = p ? p.platform : "PS5"; $("price").value = p ? p.price : "";
-  $("genre").value = p ? p.genre : ""; $("desc").value = p ? p.desc : "";
+  $("genre").value = p ? p.genre : ""; $("desc").value = p ? p.desc : ""; $("specs").value = p ? p.specs || "" : "";
   $("hue").value = p ? p.hue ?? 210 : 210; $("featured").checked = !!(p && p.featured); img = p ? p.img || "" : ""; $("img").value = img.startsWith("data:") ? "" : img;
   $("file").value = ""; $("save").textContent = p ? "حفظ التعديل" : "حفظ المنتج"; showPrev();
 }
@@ -56,7 +56,7 @@ $("f").addEventListener("submit", (e) => {
   e.preventDefault();
   const p = { id: editing || "p" + Date.now().toString(36), type: $("type").value, title: $("title").value.trim(),
     platform: $("platform").value, price: Number($("price").value), genre: $("genre").value.trim(),
-    desc: $("desc").value.trim(), hue: Number($("hue").value), img, featured: $("featured").checked };
+    desc: $("desc").value.trim(), specs: $("specs").value.trim(), hue: Number($("hue").value), img, featured: $("featured").checked };
   if (!p.title || !(p.price >= 0)) return toast("أدخل الاسم والسعر");
   const i = store.products.findIndex((x) => x.id === p.id);
   if (i >= 0) store.products[i] = p; else store.products.unshift(p);

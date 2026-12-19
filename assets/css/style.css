@@ -170,3 +170,9 @@ footer strong{color:#fff}footer a{color:var(--cyan)}
 }
 @media (max-width:480px){.grid{grid-template-columns:repeat(2,1fr);gap:22px 12px}.cover .name{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ===== قسم اللابتوبات والهاردات ===== */
+.nav{overflow-x:auto;scrollbar-width:none}.nav a{white-space:nowrap}
+.specs{list-style:none;padding:0;margin:14px 0;display:grid;gap:6px;max-width:55ch}
+.specs li{padding:8px 14px;background:#ffffff12;border:1px solid #ffffff1f;border-radius:10px}
+@media (max-width:1100px){.top{flex-wrap:wrap}.nav{order:10;flex:1 0 100%}}
